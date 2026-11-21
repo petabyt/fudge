@@ -208,11 +208,14 @@ actual object Bluetooth {
 
     actual class Device @SuppressLint("MissingPermission") internal constructor(
         val adapter: BluetoothAdapter,
+        @field:CalledFromNative
         val dev: BluetoothDevice,
     ) {
         private val bondSignal = ArrayBlockingQueue<Unit>(1)
         private var keyMissingFromBonding = false
+        @field:CalledFromNative
         actual val name: String
+        @field:CalledFromNative
         actual val address: String
         var isGattConnected: Boolean = false
         private var scanResult: ScanResult? = null
@@ -254,7 +257,7 @@ actual object Bluetooth {
                 }
             }
 
-        @CalledFromNative
+        @get:CalledFromNative
         actual val isBonded: Boolean
             get() {
                 return try {
@@ -315,7 +318,7 @@ actual object Bluetooth {
             }
         }
 
-        @CalledFromNative
+        @get:CalledFromNative
         actual val isConnected: Boolean
             get() {
                 // This method was added in 2014 (probably API 21+) so it should be okay to use.
@@ -619,6 +622,7 @@ actual object Bluetooth {
     }
 
     class NativeBluetoothGattCallback internal constructor(val device: Device) : BluetoothGattCallback() {
+        @field:CalledFromNative
         var struct: ByteArray? = null
         external fun onEvent(code: Int, characteristic: BluetoothGattCharacteristic?)
         val connectSignal = ArrayBlockingQueue<Unit>(1)

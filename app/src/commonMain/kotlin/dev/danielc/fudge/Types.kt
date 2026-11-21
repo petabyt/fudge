@@ -177,6 +177,7 @@ enum class Device(val id: String) {
     }
 }
 
+@CalledFromNative
 @Suppress("ArrayInDataClass")
 data class SavedDeviceInfo(
     val uniqueIdentifier: String,
@@ -187,6 +188,7 @@ data class SavedDeviceInfo(
 /**
  * PakModule defined setting or widget that can be updated by the user or the module
   */
+@CalledFromNative
 sealed interface Widget {
     val args: Properties
     enum class Group(val id: Int) {
@@ -197,6 +199,7 @@ sealed interface Widget {
             fun fromInt(id: Int): Group? { return Group.entries.find { it.id == id } }
         }
     }
+    @CalledFromNative
     data class Properties(
         val name: String,
         val title: String,
@@ -205,18 +208,25 @@ sealed interface Widget {
     ) {
         constructor(name: String, title: String?, group: Int, disabled: Boolean) : this(name, title ?: "?", Group.fromInt(group) ?: Group.DEFAULT, disabled)
     }
+    @CalledFromNative
     data class Button(override val args: Properties): Widget
+    @CalledFromNative
     data class BooleanWidget(override val args: Properties, val value: Boolean): Widget
+    @CalledFromNative
     data class IntWidget(override val args: Properties, val value: Int): Widget
+    @CalledFromNative
     data class SliderWidget(override val args: Properties, val value: Int, val min: Int, val max: Int): Widget
+    @CalledFromNative
     data class ComboboxWidget(override val args: Properties, val index: Int, val options: List<String>): Widget {
         constructor(args: Properties, index: Int, options: Array<String>) : this(args, index, options.toList())
     }
+    @CalledFromNative
     @Suppress("ArrayInDataClass")
     data class GraphWidget(
         override val args: Properties,
         val points: IntArray,
     ): Widget
+    @CalledFromNative
     data class MarkdownWidget(
         override val args: Properties,
         val text: String?,
@@ -299,6 +309,7 @@ enum class Screen(val strId: String, val id: Int) {
 /**
  * struct PakObjectHandle
  */
+@CalledFromNative
 data class ObjectHandle(
     val index: Int = 0,
     val storageName: String? = null,
@@ -308,6 +319,7 @@ data class ObjectHandle(
 /**
  * struct PakFileMetadata
  */
+@CalledFromNative
 data class FileMetadata(
     var filename: String? = null,
     val mimeType: String? = null,
@@ -475,6 +487,7 @@ data class Timestamp (
     }
 }
 
+@CalledFromNative
 data class StorageInfo(
     val storageName: String,
     val nFiles: Int = objects.size,

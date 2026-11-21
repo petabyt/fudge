@@ -75,6 +75,7 @@ actual object WiFi {
     }
 
     @JvmStatic
+    @get:CalledFromNative
     actual val primaryAdapter: Adapter?
         get() {
             if (primaryNetworkDevice == null) return null
@@ -527,9 +528,10 @@ actual object WiFi {
         var savedPassword: String? = null
         var apScanResult: ScanResult? = null
         var apAssociation: AssociationInfo? = null
+        @field:CalledFromNative
         var net: Network?
         var callback: ConnectivityManager.NetworkCallback? = null
-        @CalledFromNative
+        @field:CalledFromNative
         var handle: Long
 
         init {
@@ -566,7 +568,7 @@ actual object WiFi {
     }
 
     @CalledFromNative
-    actual data class ApFilter actual constructor(
+    actual data class ApFilter @CalledFromNative actual constructor(
         actual val ssidPattern: String?,
         actual val bssid: String?,
         // TODO: bssidFilter

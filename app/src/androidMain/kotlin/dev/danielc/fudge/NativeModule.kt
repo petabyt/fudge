@@ -5,6 +5,7 @@ import java.util.concurrent.locks.ReentrantLock
 import dev.danielc.fudge.SavedDeviceEntity.WiFiInfo
 
 actual open class NativeModule {
+    @field:CalledFromNative
     var struct: ByteArray? = null
 
     // Replace with kotlin atomics?
