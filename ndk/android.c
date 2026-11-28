@@ -206,7 +206,10 @@ char *jni_get_string(JNIEnv *env, jobject ctx, const char *key) {
 	jobject res = jni_get_resources(env, ctx);
 
 	int id = jni_get_res_id(env, ctx, "string", key);
-	if (id == 0) return (char *)"NULL";
+	if (id == 0) {
+		(*env)->PopLocalFrame(env, NULL);
+		return (char *)"NULL";
+	}
 
 	jmethodID get_string = (*env)->GetMethodID(env, (*env)->GetObjectClass(env, res), "getString", "(I)Ljava/lang/String;");
 
