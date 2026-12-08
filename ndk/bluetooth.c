@@ -39,6 +39,16 @@ struct PakGattCharacteristicPriv {
 	jobject obj;
 };
 
+int pak_bt_is_enabled(struct PakBt *ctx) {
+	// TODO
+	return 1;
+}
+
+int pak_bt_is_supported(struct PakBt *ctx, enum PakBtFeature feat) {
+	// TODO
+	return 1;
+}
+
 static int read_uuid(JNIEnv *env, jobject uuid_o, char uuid[UUID_STR_LENGTH]) {
 	(*env)->PushLocalFrame(env, 10);
 	jstring str = (*env)->CallObjectMethod(env, uuid_o, (*env)->GetMethodID(env, (*env)->FindClass(env, "java/util/UUID"), "toString", "()Ljava/lang/String;"));

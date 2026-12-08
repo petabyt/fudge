@@ -14,7 +14,12 @@ endif()
 
 # wasm runtime
 if(APP_WASM_SUPPORT)
-    set(WAMR_BUILD_SIMD "" OFF)
+    set(WAMR_BUILD_LIBC_WASI 1)
+    set(WAMR_BUILD_THREAD_MGR 1)
+    set(WAMR_BUILD_SHARED_MEMORY 1)
+    set(WAMR_BUILD_MODULE_INST_CONTEXT 1)
+    set(WAMR_BUILD_AOT 0)
+    set(WAMR_BUILD_SIMD OFF)
     set(WAMR_BUILD_PLATFORM "android")
     if(ANDROID_ABI STREQUAL "x86_64")
         set(WAMR_BUILD_TARGET "X86_64")

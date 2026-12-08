@@ -70,6 +70,10 @@ int pak_wifi_unref_adapter(struct PakNet *ctx, struct PakWiFiAdapter *adapter) {
 	return -1;
 }
 
+int pak_wifi_is_enabled(struct PakNet *ctx) {
+	return 1;
+}
+
 /// Bind a socket file descriptor to a network adapter
 int pak_wifi_bind_socket_to_adapter(struct PakNet *ctx, struct PakWiFiAdapter *adapter, int fd) {
 	__android_log_print(ANDROID_LOG_DEBUG, "wifi", "Binding %d to %ld", fd, (long)adapter->priv->network_handle);
