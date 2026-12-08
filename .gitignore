@@ -23,5 +23,3 @@ ios/**/xcuserdata/
 ios/**/project.xcworkspace/xcuserdata/
 ios/build/
 ios/DerivedData/
-
-test/__pycache__

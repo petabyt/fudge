@@ -1,9 +1,7 @@
 package dev.danielc.fudge.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,11 +17,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -37,13 +36,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import fantasyfudge.app.generated.resources.*
 import dev.danielc.fudge.Device
 import dev.danielc.fudge.ModuleManifest
 import dev.danielc.fudge.Runtime
 import dev.danielc.fudge.ui.theme.FudgeTheme
+import fantasyfudge.app.generated.resources.Res
+import fantasyfudge.app.generated.resources.outline_add_24
+import fantasyfudge.app.generated.resources.outline_arrow_forward_24
+import fantasyfudge.app.generated.resources.outline_deployed_code_24
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -126,9 +127,51 @@ fun ManifestCard(manifest: ModuleManifest, click: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun ManifestList(modifier: Modifier = Modifier, manifestList: List<ModuleManifest>, itemClicked: (ModuleManifest) -> Unit = {}) {
+fun AddCard(click: () -> Unit) {
+    Box(modifier = Modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(12.dp))
+        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+        .clickable(onClick = {
+            click()
+        })
+        .padding(26.dp)
+    ) {
+        Icon(painterResource(Res.drawable.outline_add_24), contentDescription = null, modifier = Modifier.align(Alignment.Center))
+    }
+}
+
+@Composable
+fun AddModuleManifestDialog(dismiss: () -> Unit = {}) {
+    LargeCustomAlertDialog(
+        onDismissRequest = dismiss,
+        title = "Add Module",
+        icon = {
+            Icon(
+                painter = painterResource(Res.drawable.outline_deployed_code_24),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier
+                    .padding(end = 16.dp)
+                    .size(24.dp)
+            )
+        },
+        actionButtons = {
+            TextButton(onClick = {  }) { Text("Cancel") }
+        },
+        content = {
+            Column(Modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = {}) {
+                    Text("Select module file")
+                }
+            }
+        }
+    )
+}
+
+@Composable
+fun ManifestList(modifier: Modifier = Modifier, manifestList: List<ModuleManifest>, itemClicked: (ModuleManifest) -> Unit = {}, newClicked: () -> Unit = {}) {
     var isRefreshing by remember { mutableStateOf(false) }
     var refreshTrigger by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
@@ -154,6 +197,9 @@ fun ManifestList(modifier: Modifier = Modifier, manifestList: List<ModuleManifes
                     .fillMaxSize()
                     .padding(10.dp)
             ) {
+                item {
+                    AddCard(click = newClicked)
+                }
                 items(manifestList) { manifest ->
                     ManifestCard(manifest, click = {
                         itemClicked(manifest)
@@ -164,59 +210,14 @@ fun ManifestList(modifier: Modifier = Modifier, manifestList: List<ModuleManifes
     }
 }
 
-@Preview(showBackground = true, device = "id:pixel_7", uiMode = 32)
+@PreviewPixel9ProDark
 @Composable
 fun PreviewManifestList() {
+    var showDialog by remember { mutableStateOf(false) }
     FudgeTheme {
         Scaffold { innerPadding ->
-            ManifestList(Modifier
-                .fillMaxSize()
-                .consumeWindowInsets(innerPadding), dummyManifestList)
-        }
-    }
-}
-
-@Composable
-fun TargetCard(target: ModuleManifest.Target, manifest: ModuleManifest, clicked: () -> Unit) {
-    Box(modifier = Modifier
-        .fillMaxWidth()
-        .clip(RoundedCornerShape(12.dp))
-        .background(MaterialTheme.colorScheme.surfaceContainer)
-        .combinedClickable(
-            onClick = { clicked() }
-        )
-        .padding(16.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(
-                        painterResource(target.deviceId.getIcon()),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = target.company,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                    )
-                    if (manifest.isDraft) {
-                        Text(
-                            text = "WIP",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-                if (target.summary != null) {
-                    Text(
-                        text = target.summary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                    )
-                }
-            }
+            if (showDialog) AddModuleManifestDialog(dismiss = { showDialog = false })
+            ManifestList(Modifier.padding(innerPadding).fillMaxSize(), dummyManifestList, newClicked = { showDialog = true })
         }
     }
 }

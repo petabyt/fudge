@@ -44,7 +44,7 @@ globe_location_pin headphones home humidity_percentage lightbulb_2 menu numbers
 photo_camera photo_library play_circle save sd_card security select_all
 shutter_speed sim_card_download smart_display sort speaker style timelapse
 tools_power_drill tv usb user_attributes videocam videogame_asset watch wb_sunny
-wifi refresh
+wifi refresh reset_settings upgrade
 """.split()
 
 ANDROID = "http://schemas.android.com/apk/res/android"

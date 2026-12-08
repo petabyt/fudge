@@ -250,7 +250,7 @@ abstract class GalleryViewModel(
                         if (tick()) continue
                     }
                     try {
-                        if (BuildInfo.isDebug) println("Gallery idling")
+                        if (BuildInfo.isDebug && !threadIsPaused) println("Gallery idling")
                         delay(1000.milliseconds)
                     } catch (_: CancellationException) {
                         break
@@ -541,7 +541,7 @@ fun Gallery(modifier: Modifier = Modifier, model: GalleryViewModel, onItemClick:
                 IconButton(onClick = {
                     showBackupDialog()
                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                }, modifier = Modifier) {
+                }) {
                     Icon(
                         modifier = Modifier.size(27.dp),
                         tint = MaterialTheme.colorScheme.onBackground,
@@ -554,7 +554,7 @@ fun Gallery(modifier: Modifier = Modifier, model: GalleryViewModel, onItemClick:
                 model.setSelected(!showDeselect)
                 showDeselect = !showDeselect
                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-            }, modifier = Modifier) {
+            }) {
                 Icon(
                     modifier = Modifier.size(27.dp),
                     tint = MaterialTheme.colorScheme.onBackground,
@@ -565,7 +565,7 @@ fun Gallery(modifier: Modifier = Modifier, model: GalleryViewModel, onItemClick:
             IconButton(onClick = {
                 displayType = if (displayType == DisplayType.THUMBNAILS) DisplayType.VERTICAL_TABLE else DisplayType.THUMBNAILS
                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-            }, modifier = Modifier) {
+            }) {
                 Icon(
                     modifier = Modifier.size(27.dp),
                     tint = MaterialTheme.colorScheme.onBackground,
@@ -576,7 +576,7 @@ fun Gallery(modifier: Modifier = Modifier, model: GalleryViewModel, onItemClick:
             IconButton(onClick = {
                 model.setSortBy(if (userSortBy == SortBy.NEWEST_FIRST) SortBy.OLDEST_FIRST else SortBy.NEWEST_FIRST)
                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-            }, modifier = Modifier) {
+            }) {
                 Icon(
                     modifier = Modifier.size(27.dp),
                     tint = MaterialTheme.colorScheme.onBackground,

@@ -32,8 +32,8 @@ data class ModuleManifest(
     val moduleType: ModuleType = ModuleType.WEBASSEMBLY,
     val scriptPath: String = "",
     val targets: List<Target> = emptyList(),
-    val manifestFilePath: String? = null,
-    ) {
+    val manifestFilePath: String? = null
+) {
     enum class Transport(val value: Int) {
         BLUETOOTH(1),
         USB(2),

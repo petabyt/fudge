@@ -64,7 +64,6 @@ fun ClickableCard(text: String, icon: Painter, colors: CardColors = CardDefaults
 @Preview(showBackground = true, device = "id:pixel_7", uiMode = 32)
 @Composable
 fun SettingsScreen(navController: NavController = rememberNavController()) {
-    val uriHandler = LocalUriHandler.current
     val settingsValue by Runtime.appSettings.collectAsStateWithLifecycle()
     return FudgeTheme {
         Scaffold(
@@ -125,7 +124,7 @@ fun SettingsScreen(navController: NavController = rememberNavController()) {
                         MaterialTheme.colorScheme.error,
                         MaterialTheme.colorScheme.errorContainer
                     )
-                    ClickableCard(stringResource(Res.string.reset_all_settings), painterResource(Res.drawable.outline_refresh_24), colors = red) {
+                    ClickableCard(stringResource(Res.string.reset_all_settings), painterResource(Res.drawable.outline_reset_settings_24), colors = red) {
                         NativeRuntime.resetEverything()
                         navController.navigateUp()
                     }

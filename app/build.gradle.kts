@@ -111,6 +111,7 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        // Allow release build instrumented tests
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         if (providers.gradleProperty("testRelease").orNull == "true") {
             testBuildType = "release"
@@ -145,8 +146,8 @@ android {
         create("fujiapp") {
             dimension = "buildType"
             applicationId = "dev.danielc.fujiapp"
-            versionCode = 16
-            versionName = "Beta Public release (16)"
+            versionCode = 17
+            versionName = "Beta Public Release"
             resValue("string", "app_name", "Fudge")
         }
         create("nightly") {
@@ -179,19 +180,23 @@ android {
     }
 
     buildTypes {
-        release {
-            if (false) {
-                isDebuggable = true
-                isJniDebuggable = true
-                ndk {
-                    debugSymbolLevel = "FULL"
-                }
-                isMinifyEnabled = false
-                proguardFiles(
-                    getDefaultProguardFile("proguard-android-optimize.txt"),
-                    "proguard-rules.pro"
-                )
+        debug {
+            isDebuggable = true
+            isJniDebuggable = true
+            ndk {
+                debugSymbolLevel = "FULL"
             }
+        }
+        release {
+            // Disable minify for release instrumented test
+            val testing = providers.gradleProperty("testRelease").orNull == "true"
+            isMinifyEnabled = !testing
+            isShrinkResources = !testing
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("release")
         }
     }

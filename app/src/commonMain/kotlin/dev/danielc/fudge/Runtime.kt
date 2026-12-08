@@ -28,7 +28,7 @@ open class BackgroundViewModel {
     open fun onShutdown() {
         println("TODO: Shut down")
     }
-    open fun onResume() {
+    open fun onSetPaused() {
         println("TODO: Unpaused")
     }
 }
@@ -84,6 +84,12 @@ object Runtime {
             SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
             emptyList()
         ) ?: MutableStateFlow(listOf()) // Compose preview fallback
+
+    var disabledModules: StateFlow<List<DisabledModuleEntity>> = NativeRuntime.getDatabaseNullable()?.settingsDao()?.getDisabledModulesFlow()?.stateIn(
+            CoroutineScope(Dispatchers.IO),
+            SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
+            emptyList()
+        ) ?: MutableStateFlow(listOf())
 
     val appSettings: StateFlow<AppSettingEntity> = NativeRuntime.getDatabaseNullable()?.settingsDao()?.getFlow()
         ?.map { it ?: AppSettingEntity() }

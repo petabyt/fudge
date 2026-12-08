@@ -74,7 +74,6 @@ import dev.danielc.fudge.ui.DynamicScaffold
 import dev.danielc.fudge.ui.DynamicScaffoldNavBarItem
 import dev.danielc.fudge.ui.ManifestList
 import dev.danielc.fudge.ui.PreviewPixel9ProDark
-import dev.danielc.fudge.ui.TargetCard
 import dev.danielc.fudge.ui.dummyManifestList
 import dev.danielc.fudge.ui.theme.FudgeTheme
 import fantasyfudge.app.generated.resources.*
@@ -261,7 +260,51 @@ fun SavedDeviceCard(target: ModuleManifest.Target, transport: ModuleManifest.Tra
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@Composable
+fun TargetCard(target: ModuleManifest.Target, manifest: ModuleManifest, clicked: () -> Unit) {
+    Box(modifier = Modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(12.dp))
+        .background(MaterialTheme.colorScheme.surfaceContainer)
+        .combinedClickable(
+            onClick = { clicked() }
+        )
+        .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(
+                        painterResource(target.deviceId.getIcon()),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = target.company,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                    )
+                    if (manifest.isDraft) {
+                        Text(
+                            text = "WIP",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+                if (target.summary != null) {
+                    Text(
+                        text = target.summary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun MainConnectScreen(navController: NavController, modifier: Modifier = Modifier, clicked: (ModuleInstanceRequest) -> Unit) {
     var isRefreshing by remember { mutableStateOf(false) }
@@ -387,7 +430,7 @@ private data class ManifestInfo(
     val name: String,
 )
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(navController: NavHostController = rememberNavController()) {
     val subNavController = rememberNavController()
@@ -468,6 +511,8 @@ fun MainScreen(navController: NavHostController = rememberNavController()) {
                     },
                     selected = navBackStackEntry?.destination?.hierarchy?.any { it.route == item.route } == true,
                     onClick = {
+                        println(item.route)
+                        Runtime.localGalleryViewModel.setPaused(item.route != "local-gallery")
                         subNavController.navigate(item.route) {
                             launchSingleTop = true
                             restoreState = false
